@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamster Empire</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#100e1b;--panel:#211c32;--panel2:#2d2542;--gold:#ffd76a;--pink:#ff9cba;--muted:#aaa3bd;--green:#8ee6b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0%,#44305c 0,#1b162b 38%,#100e1b 78%);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.app{max-width:480px;margin:auto;padding:18px 16px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.5px;font-size:19px}.brand span{color:var(--gold)}.tag{font-size:11px;color:#21172b;background:var(--gold);padding:6px 10px;border-radius:20px;font-weight:800}
+.profile{display:flex;align-items:center;gap:12px;background:#ffffff0d;border:1px solid #ffffff17;border-radius:18px;padding:12px;margin-bottom:16px}.avatar{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffda85,#ff9cba);display:grid;place-items:center;font-size:29px}.profile small{color:var(--muted)}.level{margin-left:auto;text-align:right;font-size:12px;color:var(--gold)}
+.balance{text-align:center;margin:14px 0 4px;color:var(--muted);font-size:13px}.coins{text-align:center;font-size:36px;font-weight:900;color:var(--gold);text-shadow:0 3px 18px #ffc94b44}.coinicon{font-size:27px}
+.hero{position:relative;margin:12px auto 16px;width:270px;height:270px;display:grid;place-items:center}.glow{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#f8bd6c35,transparent 68%);filter:blur(4px)}.hamster{position:relative;border:0;background:transparent;font-size:160px;line-height:1;cursor:pointer;filter:drop-shadow(0 14px 12px #0008);transition:transform .08s;user-select:none;-webkit-tap-highlight-color:transparent}.hamster:active{transform:scale(.91)}.taptext{position:absolute;bottom:3px;color:var(--muted);font-size:12px;letter-spacing:.4px}
+.float{position:absolute;color:var(--gold);font-size:23px;font-weight:900;pointer-events:none;animation:rise .75s ease-out forwards;text-shadow:0 2px 8px #000}@keyframes rise{to{transform:translateY(-90px);opacity:0}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}.stat{background:var(--panel);border:1px solid #ffffff12;border-radius:15px;padding:12px}.stat small{color:var(--muted);display:block;font-size:11px;margin-bottom:5px}.stat b{font-size:17px}.energybar{height:7px;background:#ffffff18;border-radius:8px;margin-top:8px;overflow:hidden}.energyfill{height:100%;background:linear-gradient(90deg,#ff9cba,#ffd76a);width:100%;transition:width .2s}
+.tabs{display:flex;gap:7px;margin:16px 0 12px}.tab{flex:1;border:1px solid #ffffff18;background:var(--panel);color:var(--muted);border-radius:12px;padding:11px 5px;font-weight:700;font-size:12px;cursor:pointer}.tab.active{background:var(--gold);color:#21172b;border-color:var(--gold)}
+.section{display:none}.section.active{display:block}.card{background:var(--panel);border:1px solid #ffffff12;border-radius:16px;padding:14px;margin-bottom:10px}.cardhead{display:flex;align-items:center;gap:10px}.itemicon{width:42px;height:42px;background:var(--panel2);border-radius:12px;display:grid;place-items:center;font-size:23px}.iteminfo{flex:1}.iteminfo b{display:block;font-size:14px}.iteminfo small{color:var(--muted);font-size:11px}.buy{border:0;border-radius:10px;background:var(--gold);color:#261b28;font-weight:900;padding:10px 12px;cursor:pointer}.buy:disabled{opacity:.35;cursor:not-allowed}.desc{color:var(--green);font-size:11px;margin-top:9px}.taskrow{display:flex;align-items:center;gap:10px}.taskrow .iteminfo small{display:block}.claim{background:var(--green);border:0;border-radius:9px;padding:9px 11px;font-weight:900;color:#153322}.claim:disabled{opacity:.4}.footer{text-align:center;color:#777087;font-size:10px;margin-top:20px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f5d36f;color:#261b28;font-weight:800;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><div class="brand">🐹 HAMSTER <span>EMPIRE</span></div><div class="tag">DEMO v0.1</div></div>
+ <div class="profile"><div class="avatar">🐹</div><div><b>Мой хомяк</b><br><small>Начинающий предприниматель</small></div><div class="level">УРОВЕНЬ<br><b id="level">1</b></div></div>
+ <div class="balance">ТВОЙ БАЛАНС</div><div class="coins"><span class="coinicon">🪙</span> <span id="coins">0</span></div>
+ <div class="hero" id="hero"><div class="glow"></div><button class="hamster" id="hamster" aria-label="Тапнуть по хомяку">🐹</button><div class="taptext">НАЖИМАЙ НА ХОМЯКА</div></div>
+ <div class="stats">
+  <div class="stat"><small>⚡ ЭНЕРГИЯ</small><b><span id="energy">500</span> / 500</b><div class="energybar"><div class="energyfill" id="energyfill"></div></div></div>
+  <div class="stat"><small>💰 ДОХОД ЗА ТАП</small><b>+<span id="perTap">1</span> монета</b></div>
+ </div>
+ <div class="tabs">
+  <button class="tab active" data-tab="home">🏠 Игра</button><button class="tab" data-tab="shop">🚀 Улучшения</button><button class="tab" data-tab="tasks">🎯 Задания</button>
+ </div>
+ <div class="section active" id="home"><div class="card"><b>🏰 Добро пожаловать в империю!</b><p style="color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:0">Тапай по хомяку, собирай монеты и покупай улучшения. Чем сильнее твоя империя, тем больше доход!</p></div><div class="card"><div class="cardhead"><div class="itemicon">🎁</div><div class="iteminfo"><b>Ежедневный подарок</b><small>Забирай бонус один раз в день</small></div><button class="buy" id="daily">+100 🪙</button></div></div></div>
+ <div class="section" id="shop">
+  <div class="card"><div class="cardhead"><div class="itemicon">👆</div><div class="iteminfo"><b>Сильная лапка</b><small>Увеличивает монеты за тап</small></div><button class="buy" id="buyTap">Купить · 50</button></div><div class="desc">+1 монета за каждый тап</div></div>
+  <div class="card"><div class="cardhead"><div class="itemicon">🏭</div><div class="iteminfo"><b>Мини-фабрика</b><small>Пассивный доход каждую секунду</small></div><button class="buy" id="buyMine">Купить · 150</button></div><div class="desc">+1 монета в секунду</div></div>
+  <div class="card"><div class="cardhead"><div class="itemicon">👑</div><div class="iteminfo"><b>Золотая корона</b><small>Увеличивает доход за тап</small></div><button class="buy" id="buyCrown">Купить · 500</button></div><div class="desc">+5 монет за тап</div></div>
+ </div>
+ <div class="section" id="tasks">
+  <div class="card"><div class="taskrow"><div class="itemicon">👆</div><div class="iteminfo"><b>Первый шаг</b><small>Сделай 10 тапов · Награда 30 🪙</small></div><button class="claim" id="taskTap">Забрать</button></div></div>
+  <div class="card"><div class="taskrow"><div class="itemicon">🪙</div><div class="iteminfo"><b>Копилка</b><small>Накопи 200 монет · Награда 75 🪙</small></div><button class="claim" id="taskCoins">Забрать</button></div></div>
+  <div class="card"><div class="taskrow"><div class="itemicon">🏭</div><div class="iteminfo"><b>Бизнес начинается</b><small>Купи первое улучшение · Награда 100 🪙</small></div><button class="claim" id="taskUpgrade">Забрать</button></div></div>
+ </div>
+ <div class="footer">HAMSTER EMPIRE · Telegram Mini App prototype.<br>Пока прогресс хранится локально на этом устройстве.</div>
+</div><div class="toast" id="toast"></div>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+const $=id=>document.getElementById(id);
+let s=JSON.parse(localStorage.getItem('he_demo')||'null')||{coins:0,energy:500,taps:0,perTap:1,mine:0,upgrades:0,daily:'',claimed:[]};
+const save=()=>localStorage.setItem('he_demo',JSON.stringify(s));
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+function render(){
+ $('coins').textContent=fmt(s.coins);$('energy').textContent=Math.floor(s.energy);$('energyfill').style.width=(s.energy/500*100)+'%';$('perTap').textContent=s.perTap;$('level').textContent=1+Math.floor(s.taps/100);
+ $('buyTap').disabled=s.coins<50;$('buyMine').disabled=s.coins<150;$('buyCrown').disabled=s.coins<500;
+ $('daily').disabled=s.daily===new Date().toDateString();$('daily').textContent=$('daily').disabled?'Получено ✓':'+100 🪙';
+ $('taskTap').disabled=s.taps<10||s.claimed.includes('tap');$('taskTap').textContent=s.claimed.includes('tap')?'Готово ✓':'Забрать';
+ $('taskCoins').disabled=s.coins<200||s.claimed.includes('coins');$('taskCoins').textContent=s.claimed.includes('coins')?'Готово ✓':'Забрать';
+ $('taskUpgrade').disabled=s.upgrades<1||s.claimed.includes('upgrade');$('taskUpgrade').textContent=s.claimed.includes('upgrade')?'Готово ✓':'Забрать';
+ save();
+}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1400)}
+$('hamster').addEventListener('click',e=>{
+ if(s.energy<1){toast('Энергия закончилась! Подожди восстановления ⚡');return}
+ s.energy=Math.max(0,s.energy-1);s.coins+=s.perTap;s.taps++;
+ const r=$('hero').getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+s.perTap+' 🪙';f.style.left=(e.clientX-r.left+10)+'px';f.style.top=(e.clientY-r.top-8)+'px';$('hero').appendChild(f);setTimeout(()=>f.remove(),800);render();
+});
+$('daily').onclick=()=>{if(s.daily===new Date().toDateString())return;s.daily=new Date().toDateString();s.coins+=100;toast('Ежедневный бонус +100 🪙');render()};
+function buy(cost,fn){if(s.coins<cost)return;s.coins-=cost;fn();s.upgrades++;toast('Улучшение куплено! 🚀');render()}
+$('buyTap').onclick=()=>buy(50,()=>s.perTap++);
+$('buyMine').onclick=()=>buy(150,()=>s.mine++);
+$('buyCrown').onclick=()=>buy(500,()=>s.perTap+=5);
+function claim(key,reward){if(s.claimed.includes(key))return;s.claimed.push(key);s.coins+=reward;toast('Задание выполнено +'+reward+' 🪙');render()}
+$('taskTap').onclick=()=>claim('tap',30);$('taskCoins').onclick=()=>claim('coins',75);$('taskUpgrade').onclick=()=>claim('upgrade',100);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+setInterval(()=>{if(s.energy<500){s.energy=Math.min(500,s.energy+1);render()}if(s.mine){s.coins+=s.mine;render()}},1000);
+render();
+</script>
+</body></html>
